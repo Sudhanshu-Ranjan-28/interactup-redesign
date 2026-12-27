@@ -200,6 +200,15 @@
         secondaryCta.setAttribute("href", cfg.secondaryTarget || "#explore");
       }
 
+      // Keep the top and mobile menus in the same order as the page sections
+      document.querySelectorAll(".primary-nav, .mobile-nav-inner").forEach((nav) => {
+        const cta = nav.querySelector(".mobile-nav-cta");
+        cfg.sectionOrder.forEach((key) => {
+          const link = nav.querySelector('a[href="#' + key + '"]');
+          if (link) nav.insertBefore(link, cta);
+        });
+      });
+
       const sections = main.querySelectorAll(".stage-section[data-section]");
       sections.forEach((sec) => {
         const key = sec.dataset.section;
