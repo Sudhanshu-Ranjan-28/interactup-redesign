@@ -218,15 +218,6 @@
         // Re-alternate subtle surface shading based on visual order
         sec.classList.toggle("stage-section--alt", idx % 2 === 1);
       });
-
-      if (userTriggered) {
-        const firstId = cfg.sectionOrder[0];
-        const firstSection = firstId ? document.getElementById(firstId) : null;
-        if (firstSection && window.innerWidth < 720) {
-          // Keep hero visible on desktop; on mobile gently scroll if user picked below fold
-          firstSection.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
-        }
-      }
     }
 
     buttons.forEach((btn) => {
@@ -1475,6 +1466,51 @@
   }
 
   /* ------------------------------------------------------------------------
+   * Pages: show one group of sections at a time, based on the address (#...)
+   * ------------------------------------------------------------------------ */
+  function initPages() {
+    const pages = {
+      home: ["circle", "faq"],
+      explore: ["explore"],
+      speak: ["speak", "streak"],
+      colleges: ["colleges"],
+      projects: ["projects", "launchpad"]
+    };
+    const titles = { home: "The Stage Is Yours", explore: "Explore", speak: "Speak", colleges: "For Colleges", projects: "Live Projects" };
+    const hero = document.querySelector(".hero");
+    const sections = document.querySelectorAll(".stage-section[data-section]");
+
+    function show() {
+      const id = window.location.hash.slice(1);
+      if (id === "main-content") return; // skip link stays on the current page
+      const target = id ? document.getElementById(id) : null;
+      const holder = target ? target.closest(".stage-section") : null;
+      const key = holder ? holder.id : id;
+      let page = Object.keys(pages).find((p) => pages[p].includes(key)) || "home";
+      const isFooter = id === "join";
+
+      // Stop the microphone when leaving the speaker page
+      const stop = document.getElementById("booth-stop-btn");
+      if (page !== "speak" && stop && !stop.hidden) stop.click();
+
+      if (hero) hero.style.display = page === "home" ? "" : "none";
+      sections.forEach((sec) => {
+        sec.style.display = pages[page].includes(sec.id) ? "" : "none";
+      });
+      document.title = "InteractUp: " + titles[page];
+
+      // Start at the top of a page, or jump to a block inside it
+      const startsPage = !target || id === "top" || pages[page][0] === id && page !== "home";
+      if (startsPage && !isFooter) window.scrollTo({ top: 0, behavior: "instant" });
+      else target.scrollIntoView({ behavior: "instant", block: "start" });
+      window.dispatchEvent(new Event("resize"));
+    }
+
+    window.addEventListener("hashchange", show);
+    show();
+  }
+
+  /* ------------------------------------------------------------------------
    * Boot
    * ------------------------------------------------------------------------ */
   function boot() {
@@ -1493,6 +1529,7 @@
     initStageDust();
     initCardGlow();
     initSectionReveals();
+    initPages();
   }
 
   if (document.readyState === "loading") {

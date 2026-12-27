@@ -2133,3 +2133,6 @@ input[type="range"] {
   .audience-action { margin-top: 12px; padding-top: 12px; }
   .hero-photo-frame { max-height: 540px; }
 }
+
+/* Keep hidden buttons hidden */
+[hidden] { display: none !important; }
