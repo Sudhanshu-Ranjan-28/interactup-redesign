@@ -1498,6 +1498,11 @@
         sec.style.display = pages[page].includes(sec.id) ? "" : "none";
       });
       document.title = "InteractUp: " + titles[page];
+      const home = document.querySelector(".nav-home");
+      if (home) {
+        if (page === "home") home.setAttribute("aria-current", "page");
+        else home.removeAttribute("aria-current");
+      }
 
       // Start at the top of a page, or jump to a block inside it
       const startsPage = !target || id === "top" || pages[page][0] === id && page !== "home";

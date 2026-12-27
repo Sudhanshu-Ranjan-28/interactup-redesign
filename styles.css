@@ -2136,3 +2136,5 @@ input[type="range"] {
 
 /* Keep hidden buttons hidden */
 [hidden] { display: none !important; }
+
+.nav-home[aria-current="page"] { color: #f2b84b; text-decoration: underline; text-underline-offset: 8px; }
